@@ -2,7 +2,7 @@
 import { computed, nextTick, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { login, register } from '../../../shared/application/workspace.js';
-import { t } from '../../../shared/presentation/i18n.js';
+import { language, t } from '../../../shared/presentation/i18n.js';
 import { errorText } from '../../../shared/presentation/feedback.js';
 const route = useRoute(), router = useRouter();
 const registering = computed(() => route.path === '/register');
@@ -11,6 +11,10 @@ const draft = reactive({ name: '', email: '', organization: '', password: '', co
 const consent = ref(false), error = ref(''), busy = ref(false), passwordVisible = ref(false);
 const errorSummary = ref(null);
 const invalidField = ref('');
+const accessLink = computed(() => ({
+  path: registering.value ? '/login' : '/register',
+  query: { role: 'cargo-client', next: route.query.next },
+}));
 
 async function submit() {
   if (busy.value) return;
@@ -59,7 +63,7 @@ async function submit() {
             <PCheckbox v-model="consent" inputId="consent" aria-labelledby="consent-label consent-terms" :binary="true" :disabled="busy" :invalid="invalidField === 'consent'" :pt="{ input: { 'aria-describedby': invalidField === 'consent' ? 'access-error' : undefined } }"/>
             <div>
               <label id="consent-label" for="consent">{{ t('consent') }}</label>{{ ' ' }}
-              <RouterLink id="consent-terms" to="/terms" target="_blank" rel="noopener noreferrer">{{ t('terms') }}</RouterLink>
+              <RouterLink id="consent-terms" :to="{ path: '/terms', query: { lang: language } }" target="_blank" rel="noopener noreferrer">{{ t('terms') }}</RouterLink>
             </div>
           </div>
         </template>
@@ -68,7 +72,7 @@ async function submit() {
         </div>
         <PButton type="submit" :label="t(registering ? 'register' : 'login')" icon="pi pi-arrow-right" iconPos="right" class="full-width" :loading="busy" :disabled="busy"/>
       </form>
-      <div class="access-links"><RouterLink v-if="!registering" to="/forgot-password">{{ t('forgotPassword') }}</RouterLink><RouterLink :to="{ path: registering ? '/login' : '/register', query: { role: 'cargo-client' } }">{{ t(registering ? 'alreadyAccount' : 'newAccount') }}</RouterLink></div><div class="local-disclosure"><i class="pi pi-lock" aria-hidden="true"></i><p>{{ t('accessPermissions') }}</p></div>
+      <div class="access-links"><RouterLink v-if="!registering" to="/forgot-password">{{ t('forgotPassword') }}</RouterLink><RouterLink :to="accessLink">{{ t(registering ? 'alreadyAccount' : 'newAccount') }}</RouterLink></div><div class="local-disclosure"><i class="pi pi-lock" aria-hidden="true"></i><p>{{ t('accessPermissions') }}</p></div>
     </section>
   </div>
 </template>
