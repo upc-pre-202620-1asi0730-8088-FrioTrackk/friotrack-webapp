@@ -2,13 +2,13 @@
 
 Shipment management for refrigerated transport, built with Vue 3, PrimeVue 4 and Vite 7. English is the default for a new browser; Spanish (Latin America) is available throughout the application.
 
-The AV2 client consumes the resource REST API in the independent [friotrack-api](https://github.com/upc-pre-202620-1asi0730-8088-FrioTrackk/friotrack-api) repository. The application port remains stable while the HTTP gateway maps operations to shipment, fleet, sensor, alert, profile and notification resources. The AV2 backend uses PostgreSQL and Entity Framework Core; configure and run that canonical project before using this frontend revision. Account permissions are checked by the server.
+The AV2 client consumes the resource REST API in the independent [friotrack-api](https://github.com/upc-pre-202620-1asi0730-8088-FrioTrackk/friotrack-platform) repository. The application port remains stable while the HTTP gateway maps operations to shipment, fleet, sensor, alert, profile and notification resources. The AV2 backend uses PostgreSQL and Entity Framework Core; configure and run that canonical project before using this frontend revision. Account permissions are checked by the server.
 
 Readings remain simulated and are identified in monitoring views and CSV exports. The deployed service uses PostgreSQL and preserves the migrated historical data.
 
 ## Published AV2 application
 
-The AV2 SPA is available at [FrioTrack](https://friotracktb1bce6db1b.z22.web.core.windows.net/), connected to the [PostgreSQL-backed API](https://friotrack-api-bce6db1b.azurewebsites.net/api/health). The landing remains available on [GitHub Pages](https://upc-pre-202620-1asi0730-8088-friotrackk.github.io/friotrack-landing/) and [Azure](https://friotracktb1bce6db1b.z22.web.core.windows.net/landing/).
+The AV2 SPA is available at [FrioTrack](https://friotracktb1bce6db1b.z22.web.core.windows.net/), connected to the [PostgreSQL-backed API](https://friotrack-api-bce6db1b.azurewebsites.net/api/health). The landing remains available on [GitHub Pages](https://upc-pre-202620-1asi0730-8088-friotrackk.github.io/friotrack-website/) and [Azure](https://friotracktb1bce6db1b.z22.web.core.windows.net/landing/).
 
 Frontend `0.2.1` fixes map links so that a reading identifier cannot replace its shipment identifier. The [frontend receipt](docs/redeployment-frontend.json), [API receipt](docs/redeployment-api.json), [landing receipt](docs/redeployment-landing.json) and [14 public browser checks](docs/public-interview-verification.json) identify the published artifacts and verified behavior. Demonstration accounts are isolated from historical data and their credentials are distributed privately. The verification covers the deployed coordinator and cargo-client demonstration workflows.
 
@@ -30,7 +30,7 @@ The initial accounts are `coordinador@friotrack.app` and `cliente@friotrack.app`
 
 Requires Node 20.19+ or 22.12+ and npm. The canonical API requires the .NET 10 SDK and a PostgreSQL database.
 
-1. Follow [the canonical API setup](https://github.com/upc-pre-202620-1asi0730-8088-FrioTrackk/friotrack-api#run-locally). Configure `FRIOTRACK_DB`, allowed origins and private initial passwords in your local environment. Apply migrations and opt in to demonstration seeding only for a new database.
+1. Follow [the canonical API setup](https://github.com/upc-pre-202620-1asi0730-8088-FrioTrackk/friotrack-platform#run-locally). Configure `FRIOTRACK_DB`, allowed origins and private initial passwords in your local environment. Apply migrations and opt in to demonstration seeding only for a new database.
 2. Start the API on `http://localhost:5080`.
 3. Run the frontend in another terminal:
 
@@ -101,10 +101,14 @@ The repository uses `feature/* → develop`, then a reviewed `release/* → main
 
 ## Sprint 4 — TB2
 
-La versión 0.4.0 incorpora `/analytics` para estadísticas y auditoría operativa, `/accounts` para administrar accesos dentro de la empresa y las pantallas `/forgot-password` y `/reset-password`. El cliente consulta únicamente sus envíos; el coordinador administra las cuentas de su organización. Los cambios de acceso revocan las sesiones afectadas.
+La versión 0.4.1 incorpora `/analytics` para estadísticas y auditoría operativa, `/accounts` para administrar accesos dentro de la empresa y las pantallas `/forgot-password` y `/reset-password`. El cliente consulta únicamente sus envíos; el coordinador administra las cuentas de su organización. Los cambios de acceso revocan las sesiones afectadas.
 
 Las estadísticas se solicitan a la API por mes UTC de salida y distinguen lecturas ausentes de valores medidos. Los informes de trazabilidad y el resumen mensual se descargan como PDF autenticado. Los errores HTML o la falta de autorización no se presentan como descargas correctas.
 
 La recuperación solo permite solicitar mensajes cuando `/api/capabilities` confirma que el servidor tiene configurado el proveedor. Las credenciales SMTP se administran en el backend y no se incluyen en el bundle. Los mapas opcionales mantienen la integración con OpenStreetMap y su atribución.
 
 The analytics screen compares monthly and quarterly departures and filters the operational audit by period and user. Quarterly metrics aggregate individual readings across the whole quarter. The executive PDF remains explicitly monthly.
+
+## Alertas y privacidad
+
+Las instrucciones de las alertas corresponden al perfil autenticado. Las pérdidas de señal usan su propio mensaje y no se muestran como una lectura porcentual. La analítica identifica el periodo consultado. Las condiciones de uso describen datos, almacenamiento y servicios externos de la demostración; se pueden consultar antes del registro sin perder el formulario.

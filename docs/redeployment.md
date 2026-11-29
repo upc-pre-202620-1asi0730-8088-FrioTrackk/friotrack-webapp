@@ -27,7 +27,7 @@ npm run build
 npm ci --prefix scripts
 ```
 
-From the independent [friotrack-api repository](https://github.com/upc-pre-202620-1asi0730-8088-FrioTrackk/friotrack-api), with the .NET 10 SDK in `PATH`:
+From the independent [friotrack-api repository](https://github.com/upc-pre-202620-1asi0730-8088-FrioTrackk/friotrack-platform), with the .NET 10 SDK in `PATH`:
 
 ```powershell
 dotnet test tests/FrioTrack.Api.Tests/FrioTrack.Api.Tests.csproj -c Release

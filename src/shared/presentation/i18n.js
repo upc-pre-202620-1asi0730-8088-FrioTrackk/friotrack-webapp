@@ -1,6 +1,11 @@
 import { ref } from 'vue';
 const dictionary = {
   en: {
+    coordinatorAlertsHelp: "Review transport alerts and record the response taken. Acknowledging an alert does not establish recovery.",
+    clientAlertsHelp: "Review your shipments’ alerts and the actions recorded by the logistics coordinator.",
+    transportAlertScope: "These alerts describe recorded temperature, humidity or communication conditions during transport. They do not calculate product expiry dates.",
+    operationalAlert: "Operational alert",
+    quarterReferenceMonth: "Month within the quarter (UTC)",
     readingCount: "Readings",
     accountRole: "Access profile",
     accountEnabled: "Access enabled",
@@ -17,7 +22,7 @@ const dictionary = {
     routeComparison: "Route comparison",
     temperatureSummary: "Minimum / average / maximum",
     noMonthShipments: "No assigned shipments depart in this period.",
-    analyticsNotice: "Statistics describe demonstration readings for shipments departing in the selected UTC month. Missing readings do not prove cold-chain compliance.",
+    analyticsNotice: "Statistics describe demonstration readings for shipments departing in the selected UTC period. Missing readings do not prove cold-chain compliance.",
     operationalAudit: "Operational audit trail",
     noAuditEvents: "No operational events in this period.",
     date: "Date",
@@ -86,6 +91,11 @@ const dictionary = {
     requiredFields: 'Complete all required cargo, route or resource fields.', sameRoute: 'Origin and destination must be different.', invalidWeight: 'Enter a positive weight or capacity.', invalidRange: 'Temperature minimum must be below maximum, between −50 and 50 °C.', invalidHumidity: 'Humidity minimum must be below maximum, between 0 and 100%.', invalidDates: 'Arrival must be later than departure.', missingAssignment: 'Select an available vehicle and driver.', missingCustomer: 'Select an existing cargo-client profile.', overCapacity: 'The cargo exceeds the selected vehicle capacity.', vehicleBusy: 'This vehicle already has a shipment overlapping these dates.', driverBusy: 'This driver already has a shipment overlapping these dates.', forbidden: 'This action is available only to an authorized workspace role.', notFound: 'This item is unavailable for this profile.', staleShipment: 'This shipment changed in another tab. Reload its details before editing.', editScheduledOnly: 'Only scheduled shipments can be edited.', deleteScheduledOnly: 'Only scheduled shipments without readings can be deleted.', invalidTransition: 'This trip status change is not permitted.', requiredAction: 'Enter a clear action note (at least 8 characters for a corrective action or incident).', readingsTransitOnly: 'Sample readings can be added only while the trip is in transit.', invalidReading: 'Enter valid temperature, humidity and coordinates.', alreadyResolved: 'This alert was already resolved.', invalidVehicle: 'Use a plate such as A1B-728 and a sensor reference.', duplicateVehicle: 'That plate or sensor is already assigned to another vehicle.', duplicateDriver: 'That licence reference already exists.', assignedResource: 'This resource is assigned to an active or scheduled shipment.', invalidProfile: 'Enter a name, organization and valid email.', duplicateProfile: "An account with this email already exists.", storageUnavailable: 'Browser storage is unavailable. Changes could not be saved.', unknownCommand: 'This action is not supported.', unexpected: 'The action could not be completed. Please try again.',
   },
   es: {
+    coordinatorAlertsHelp: "Revisa las alertas del transporte y registra la atención realizada. Atender una alerta no acredita su recuperación.",
+    clientAlertsHelp: "Consulta las alertas de tus envíos y las acciones registradas por el coordinador logístico.",
+    transportAlertScope: "Las alertas describen las condiciones registradas de temperatura, humedad o comunicación durante el transporte. No calculan fechas de vencimiento de productos.",
+    operationalAlert: "Alerta operativa",
+    quarterReferenceMonth: "Mes del trimestre que deseas consultar (UTC)",
     readingCount: "Lecturas",
     accountRole: "Perfil de acceso",
     accountEnabled: "Acceso habilitado",
@@ -102,7 +112,7 @@ const dictionary = {
     routeComparison: "Comparación de rutas",
     temperatureSummary: "Mínimo / promedio / máximo",
     noMonthShipments: "No hay envíos asignados con salida en este periodo.",
-    analyticsNotice: "Las estadísticas describen lecturas de demostración de los envíos con salida en el mes seleccionado en UTC. La ausencia de lecturas no acredita cumplimiento de la cadena de frío.",
+    analyticsNotice: "Las estadísticas describen lecturas de demostración de los envíos con salida en el periodo seleccionado en UTC. La ausencia de lecturas no acredita cumplimiento de la cadena de frío.",
     operationalAudit: "Bitácora de auditoría operativa",
     noAuditEvents: "No hay eventos de operación en este periodo.",
     date: "Fecha",
