@@ -89,6 +89,7 @@ export class RestWorkspaceGateway extends WorkspaceGateway {
   quarterly(year, quarter) { return this.request('/analytics/quarterly?' + new URLSearchParams({year,quarter})); }
   audit(filters) { return this.request('/audit?' + new URLSearchParams(typeof filters === 'string' ? {month: filters} : filters)); }
   accounts() { return this.request('/accounts'); }
+  createAccount(body) { return this.request('/accounts', { method: 'POST', body }); }
   updateAccess(id, body) { return this.request(`/accounts/${resourceId({ id })}/access`, { method: 'PUT', body }); }
   monthlyPdf(month) { return this.request('/reports/monthly/pdf?month=' + encodeURIComponent(month), { binary: true }); }
   thermalPdf(id) { return this.request(`/reports/${resourceId({ id })}/pdf`, { binary: true }); }
