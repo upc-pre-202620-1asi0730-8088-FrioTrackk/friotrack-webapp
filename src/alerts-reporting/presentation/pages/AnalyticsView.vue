@@ -8,6 +8,7 @@ import {isAnalyticsMonth} from '../../domain/analytics-period.js';
 const latest = data.value.shipments.map(s => s.departure?.slice(0, 7)).filter(isAnalyticsMonth).sort().at(-1);
 const periodMode=ref('month'),actorDraft=ref(''),appliedActor=ref('');
 const month=ref(latest || new Date().toISOString().slice(0,7)),summary=ref(null),audit=ref([]),error=ref(''),busy=ref(false),downloading=ref(false);
+const auditError = ref('');
 let revision=0;
 const quarter=computed(()=>Math.floor((Number(month.value.slice(5,7))-1)/3)+1);
 const year=computed(()=>Number(month.value.slice(0,4)));
@@ -23,10 +24,28 @@ function auditFilters(){
   if(appliedActor.value)filters.actor=appliedActor.value;
   return filters;
 }
-async function load(){const current=++revision;error.value='';if(!validMonth.value){summary.value=null;audit.value=[];busy.value=false;return;}busy.value=true;try{
-  const [result,events]=await Promise.all([periodMode.value==='quarter'?readQuarterlyAnalytics(year.value,quarter.value):readMonthlyAnalytics(month.value),readOperationalAudit(auditFilters())]);
-  if(current!==revision)return;summary.value=result;audit.value=events;
-}catch(failure){if(current===revision){summary.value=null;audit.value=[];error.value=errorText(failure);}}finally{if(current===revision)busy.value=false;}}
+async function load() {
+  const current = ++revision;
+  error.value = '';
+  auditError.value = '';
+  if (!validMonth.value) {
+    summary.value = null;
+    audit.value = [];
+    busy.value = false;
+    return;
+  }
+  busy.value = true;
+  const [result, events] = await Promise.allSettled([
+    periodMode.value === 'quarter' ? readQuarterlyAnalytics(year.value, quarter.value) : readMonthlyAnalytics(month.value),
+    readOperationalAudit(auditFilters()),
+  ]);
+  if (current !== revision) return;
+  summary.value = result.status === 'fulfilled' ? result.value : null;
+  error.value = result.status === 'rejected' ? errorText(result.reason) : '';
+  audit.value = events.status === 'fulfilled' ? events.value : [];
+  auditError.value = events.status === 'rejected' ? errorText(events.reason) : '';
+  busy.value = false;
+}
 async function download(){if(downloading.value)return;downloading.value=true;try{downloadFile(await downloadMonthlyPdf(month.value),`friotrack-monthly-${month.value}.pdf`);}catch(failure){error.value=errorText(failure);}finally{downloading.value=false;}}
 function applyAuditFilter() {
   appliedActor.value = actorDraft.value.trim();
@@ -44,15 +63,16 @@ watch([month,periodMode],load,{immediate:true});
   <template v-if="summary&&!busy">
     <div class="kpi-grid"><section class="panel"><span>{{t('shipments')}}</span><h2>{{summary.shipments}}</h2></section><section class="panel"><span>{{t('readingCount')}}</span><h2>{{summary.readings}}</h2></section><section class="panel"><span>{{t('thermalAlerts')}}</span><h2>{{summary.thermalAlerts}}</h2></section><section class="panel"><span>{{t('openAlerts')}}</span><h2>{{summary.openAlerts}}</h2></section></div>
     <section class="panel"><div class="panel-head"><h2>{{t('routeComparison')}}</h2></div><div v-if="summary.routes.length" class="table-scroll"><table><thead><tr><th>{{t('route')}}</th><th>{{t('shipments')}}</th><th>{{t('readingCount')}}</th><th>{{t('temperatureSummary')}}</th><th>{{t('alerts')}}</th></tr></thead><tbody><tr v-for="row in summary.routes" :key="row.origin+'|'+row.destination"><td>{{row.origin}} → {{row.destination}}</td><td>{{row.shipments}}</td><td>{{row.readings}}</td><td><template v-if="row.readings"><div class="temperature-range" role="img" :aria-label="`${row.minimumTemperature} / ${row.averageTemperature} / ${row.maximumTemperature} °C`"><span :style="{left:(row.minimumTemperature+50)+'%',width:Math.max(.5,row.maximumTemperature-row.minimumTemperature)+'%'}"></span><b :style="{left:(row.averageTemperature+50)+'%'}"></b></div>{{`${row.minimumTemperature} / ${row.averageTemperature} / ${row.maximumTemperature} °C`}}</template><span v-else>{{t('noReadings')}}</span></td><td><div class="route-alert-bar"><span :style="{width:(row.alerts/maxAlerts*100)+'%'}"></span><b>{{row.alerts}}</b></div></td></tr></tbody></table></div><p v-else class="empty-state">{{t('noMonthShipments')}}</p><p class="analytics-note">{{t('analyticsNotice')}}</p></section>
-    <section class="panel">
+  </template>
+    <section v-if="validMonth && !busy" class="panel" :aria-describedby="auditError ? 'audit-request-error' : undefined">
       <div class="panel-head"><h2>{{ t('operationalAudit') }}</h2></div>
       <form class="analytics-toolbar" @submit.prevent="applyAuditFilter">
         <label for="audit-actor">{{ t('actorFilter') }}</label>
         <input id="audit-actor" v-model="actorDraft" type="search" maxlength="140" :placeholder="t('allActors')"/>
         <PButton type="submit" :label="t('applyFilters')" :loading="busy"/>
       </form>
-      <div v-if="audit.length" class="table-scroll"><table><thead><tr><th>{{t('date')}}</th><th>{{t('shipment')}}</th><th>{{t('action')}}</th><th>{{t('actor')}}</th><th>{{t('notes')}}</th></tr></thead><tbody><tr v-for="(entry,index) in audit" :key="index"><td>{{formatDate(entry.at)}}</td><td><RouterLink :to="'/shipments/'+entry.shipmentId">{{entry.shipmentId}}</RouterLink></td><td>{{t(entry.action)}}</td><td>{{entry.actor}}</td><td>{{entry.note}}</td></tr></tbody></table></div>
+      <PMessage v-if="auditError" id="audit-request-error" severity="error" role="alert">{{ auditError }}</PMessage>
+      <div v-else-if="audit.length" class="table-scroll"><table><thead><tr><th>{{t('date')}}</th><th>{{t('shipment')}}</th><th>{{t('action')}}</th><th>{{t('actor')}}</th><th>{{t('notes')}}</th></tr></thead><tbody><tr v-for="(entry,index) in audit" :key="index"><td>{{formatDate(entry.at)}}</td><td><RouterLink :to="'/shipments/'+entry.shipmentId">{{entry.shipmentId}}</RouterLink></td><td>{{t(entry.action)}}</td><td>{{entry.actor}}</td><td>{{entry.note}}</td></tr></tbody></table></div>
       <p v-else class="empty-state">{{ t('noAuditEvents') }}</p>
     </section>
-  </template>
 </template>
