@@ -4,13 +4,15 @@ import {data,readMonthlyAnalytics,readQuarterlyAnalytics,readOperationalAudit,do
 import {t,formatDate} from '../../../shared/presentation/i18n.js';
 import {errorText} from '../../../shared/presentation/feedback.js';
 import {downloadFile} from '../../application/download-file.js';
-const latest=data.value.shipments.map(s=>s.departure).sort().at(-1);
+import {isAnalyticsMonth} from '../../domain/analytics-period.js';
+const latest = data.value.shipments.map(s => s.departure?.slice(0, 7)).filter(isAnalyticsMonth).sort().at(-1);
 const periodMode=ref('month'),actor=ref('');
-const month=ref((latest||new Date().toISOString()).slice(0,7)),summary=ref(null),audit=ref([]),error=ref(''),busy=ref(false),downloading=ref(false);
+const month=ref(latest || new Date().toISOString().slice(0,7)),summary=ref(null),audit=ref([]),error=ref(''),busy=ref(false),downloading=ref(false);
 let revision=0;
 const quarter=computed(()=>Math.floor((Number(month.value.slice(5,7))-1)/3)+1);
 const year=computed(()=>Number(month.value.slice(0,4)));
-const periodLabel=computed(()=>periodMode.value==='quarter'?`${year.value}-Q${quarter.value}`:month.value);
+const validMonth = computed(() => isAnalyticsMonth(month.value));
+const periodLabel=computed(()=>!validMonth.value?'':periodMode.value==='quarter'?`${year.value}-Q${quarter.value}`:month.value);
 function auditFilters(){
   const filters={};
   if(periodMode.value==='quarter'){
@@ -21,17 +23,18 @@ function auditFilters(){
   if(actor.value.trim())filters.actor=actor.value.trim();
   return filters;
 }
-async function load(){const current=++revision;error.value='';busy.value=true;try{
+async function load(){const current=++revision;error.value='';if(!validMonth.value){summary.value=null;audit.value=[];busy.value=false;return;}busy.value=true;try{
   const [result,events]=await Promise.all([periodMode.value==='quarter'?readQuarterlyAnalytics(year.value,quarter.value):readMonthlyAnalytics(month.value),readOperationalAudit(auditFilters())]);
   if(current!==revision)return;summary.value=result;audit.value=events;
 }catch(failure){if(current===revision){summary.value=null;audit.value=[];error.value=errorText(failure);}}finally{if(current===revision)busy.value=false;}}
 async function download(){if(downloading.value)return;downloading.value=true;try{downloadFile(await downloadMonthlyPdf(month.value),`friotrack-monthly-${month.value}.pdf`);}catch(failure){error.value=errorText(failure);}finally{downloading.value=false;}}
 const maxAlerts=computed(()=>Math.max(1,...(summary.value?.routes||[]).map(r=>r.alerts)));
-watch([month,periodMode],()=>{if(/^\d{4}-\d{2}$/.test(month.value))load();},{immediate:true});
+watch([month,periodMode],load,{immediate:true});
 </script>
 <template>
   <div class="page-heading"><div><h1>{{t('analytics')}}</h1><p>{{t('analyticsHelp')}}</p></div><PButton v-if="periodMode==='month'" :label="t('monthlyPdf')" icon="pi pi-file-pdf" :loading="downloading" :disabled="busy||!summary" @click="download"/></div>
-  <section class="panel analytics-toolbar"><label for="analytics-period">{{t('period')}}</label><select id="analytics-period" v-model="periodMode"><option value="month">{{t('monthly')}}</option><option value="quarter">{{t('quarterly')}}</option></select><label for="analytics-month">{{t(periodMode==='quarter'?'quarterReferenceMonth':'departureMonth')}}</label><input id="analytics-month" type="month" v-model="month" min="2000-01" max="2100-12"/><strong>{{periodLabel}}</strong><PButton :label="t('refresh')" icon="pi pi-refresh" outlined :loading="busy" @click="load"/></section>
+  <section class="panel analytics-toolbar"><label for="analytics-period">{{t('period')}}</label><select id="analytics-period" v-model="periodMode"><option value="month">{{t('monthly')}}</option><option value="quarter">{{t('quarterly')}}</option></select><label for="analytics-month">{{t(periodMode==='quarter'?'quarterReferenceMonth':'departureMonth')}}</label><input id="analytics-month" type="month" v-model="month" min="2000-01" max="2100-12" required :aria-invalid="!validMonth" :aria-describedby="validMonth ? undefined : 'analytics-month-error'"/><strong>{{periodLabel}}</strong><PButton :label="t('refresh')" icon="pi pi-refresh" outlined :loading="busy" :disabled="!validMonth" @click="load"/></section>
+  <PMessage v-if="!validMonth" id="analytics-month-error" severity="warn">{{t('invalidMonth')}}</PMessage>
   <PMessage v-if="error" severity="error" role="alert">{{error}}</PMessage>
   <p v-if="busy" role="status">{{t('loading')}}</p>
   <template v-if="summary&&!busy">
