@@ -31,7 +31,7 @@ watch([month,periodMode],()=>{if(/^\d{4}-\d{2}$/.test(month.value))load();},{imm
 </script>
 <template>
   <div class="page-heading"><div><h1>{{t('analytics')}}</h1><p>{{t('analyticsHelp')}}</p></div><PButton v-if="periodMode==='month'" :label="t('monthlyPdf')" icon="pi pi-file-pdf" :loading="downloading" :disabled="busy||!summary" @click="download"/></div>
-  <section class="panel analytics-toolbar"><label for="analytics-period">{{t('period')}}</label><select id="analytics-period" v-model="periodMode"><option value="month">{{t('monthly')}}</option><option value="quarter">{{t('quarterly')}}</option></select><label for="analytics-month">{{t('departureMonth')}}</label><input id="analytics-month" type="month" v-model="month" min="2000-01" max="2100-12"/><strong>{{periodLabel}}</strong><PButton :label="t('refresh')" icon="pi pi-refresh" outlined :loading="busy" @click="load"/></section>
+  <section class="panel analytics-toolbar"><label for="analytics-period">{{t('period')}}</label><select id="analytics-period" v-model="periodMode"><option value="month">{{t('monthly')}}</option><option value="quarter">{{t('quarterly')}}</option></select><label for="analytics-month">{{t(periodMode==='quarter'?'quarterReferenceMonth':'departureMonth')}}</label><input id="analytics-month" type="month" v-model="month" min="2000-01" max="2100-12"/><strong>{{periodLabel}}</strong><PButton :label="t('refresh')" icon="pi pi-refresh" outlined :loading="busy" @click="load"/></section>
   <PMessage v-if="error" severity="error" role="alert">{{error}}</PMessage>
   <p v-if="busy" role="status">{{t('loading')}}</p>
   <template v-if="summary&&!busy">
