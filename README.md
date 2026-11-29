@@ -45,7 +45,7 @@ The development frontend runs at `http://127.0.0.1:5173`. `.env.example` documen
 
 | Workflow | Behavior |
 | --- | --- |
-| Accounts | Email/password sign-in, cargo-client registration, profile updates and server session revocation on sign-out. |
+| Accounts | Email/password sign-in, cargo-client registration, coordinator account provisioning, profile updates and server session revocation on sign-out. |
 | Coordinator | Plan shipments, manage vehicles, drivers and independent sensors, record incidents/readings and corrective actions. |
 | Cargo client | Read only assigned shipments, associated resources, readings, alerts, action history and CSV exports. |
 | Shipment planning | Four steps: cargo/route/dates, resources/client, thermal ranges, review. Server validates dates, capacity, overlapping assignments and record version. |
@@ -72,9 +72,10 @@ Sensors have their own inventory tab and may remain unassigned. The vehicle form
 | Corrective action | `POST /alerts/{id}/corrective-actions` |
 | Delivered shipment thermal snapshot | `POST /shipments/{id}/reports`, then `GET /reports/{reportId}` |
 | Vehicle / driver / sensor inventory | `POST /vehicles`, `/drivers`, `/sensors`; `PUT /{resource}/{id}` |
+| Organization account provisioning | `POST /accounts` for coordinators; `GET /accounts` and `PUT /accounts/{id}/access` for access administration |
 | Own profile / notification reading | `PUT /profiles/me`, `POST /notifications/read` |
 
-All routes are relative to the configured API base, normally `/api`. Mutation paths encode resource identifiers; shipment writes retain the optimistic version. Requests send `Accept-Language: en-US` or `es-419`. The client does not use the old generic `/commands` endpoint. Authentication still uses the API's opaque bearer session; registration cannot request coordinator privileges. A `401` clears the browser session, while a `409` preserves the current view and reports the conflict. A response arriving after sign-out cannot restore the previous user workspace.
+All routes are relative to the configured API base, normally `/api`. Mutation paths encode resource identifiers; shipment writes retain the optimistic version. Requests send `Accept-Language: en-US` or `es-419`. The client does not use the old generic `/commands` endpoint. Authentication still uses the API's opaque bearer session; public registration cannot request coordinator privileges, while the coordinator Accounts view can provision a new account inside the current organization. A `401` clears the browser session, while a `409` preserves the current view and reports the conflict. A response arriving after sign-out cannot restore the previous user workspace.
 
 Delivered shipments expose a user-requested thermal report download as JSON. The API stores an immutable snapshot and rechecks authorization when it is fetched. This is separate from the CSV reading export available during the trip; the current Sprint 4 also renders the persisted snapshot as a PDF with demonstration provenance. Demonstration provenance remains in the downloaded snapshot.
 
