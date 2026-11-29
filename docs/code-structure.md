@@ -18,7 +18,7 @@ The local command simulator and seed fixture are under `tests/support/` and `tes
 
 ## Supporting API
 
-The independent Web Services repository is [friotrack-api](https://github.com/upc-pre-202620-1asi0730-8088-FrioTrackk/friotrack-api). It owns backend source, EF Core migrations, domain tests, PostgreSQL integration tests and its CI workflow. This frontend repository owns the Vue SPA and gateway contract; its workflow runs frontend tests and the production build. There is no second maintained API copy in the frontend source.
+The independent Web Services repository is [friotrack-api](https://github.com/upc-pre-202620-1asi0730-8088-FrioTrackk/friotrack-platform). It owns backend source, EF Core migrations, domain tests, PostgreSQL integration tests and its CI workflow. This frontend repository owns the Vue SPA and gateway contract; its workflow runs frontend tests and the production build. There is no second maintained API copy in the frontend source.
 
 | Layer or module | Responsibility |
 | --- | --- |
