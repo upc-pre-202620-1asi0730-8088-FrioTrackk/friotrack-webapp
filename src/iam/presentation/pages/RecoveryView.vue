@@ -13,17 +13,25 @@ const validTokenFormat = computed(() => /^[a-f0-9]{64}$/i.test(token.value));
 const draft = reactive({ email: '', password: '', confirm: '' });
 const available = ref(null), busy = ref(false), done = ref(false), expired = ref(false);
 const error = ref(''), feedback = ref(null), confirmation = ref(null);
+const capabilityFailed = ref(false);
 const showResetForm = computed(() => validTokenFormat.value && !expired.value);
 
-onMounted(async () => {
-  if (resetting.value) return;
+async function checkRecovery() {
+  available.value = null;
+  capabilityFailed.value = false;
+  error.value = '';
   try {
     const capabilities = await readCapabilities();
     available.value = capabilities.passwordRecovery;
   } catch (failure) {
+    capabilityFailed.value = true;
     error.value = errorText(failure);
     available.value = false;
   }
+}
+
+onMounted(() => {
+  if (!resetting.value) checkRecovery();
 });
 
 watch(token, (newToken) => {
@@ -113,6 +121,7 @@ async function submit() {
         <div v-if="error" id="recovery-error" ref="feedback" tabindex="-1">
           <PMessage severity="error">{{ error }}</PMessage>
         </div>
+        <PButton v-if="!resetting && capabilityFailed" type="button" :label="t('refresh')" outlined @click="checkRecovery"/>
         <PButton type="submit" :label="t(resetting ? 'resetPassword' : 'sendRecovery')" :loading="busy || (!resetting && available === null)" :disabled="busy || (!resetting && available !== true)" class="full-width"/>
       </form>
       <div class="access-links"><RouterLink to="/login">{{ t('backToLogin') }}</RouterLink></div>
