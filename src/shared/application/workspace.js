@@ -41,6 +41,7 @@ export const readMonthlyAnalytics=month=>query('monthly',month);
 export const readQuarterlyAnalytics=(year,quarter)=>query('quarterly',year,quarter);
 export const readOperationalAudit=filters=>query('audit',filters);
 export const readAccounts=()=>query('accounts');
+export const createAccount=body=>query('createAccount',body);
 export const updateAccountAccess=(id,body)=>query('updateAccess',id,body);
 export const downloadMonthlyPdf=month=>query('monthlyPdf',month);
 export const downloadSnapshotPdf=id=>query('thermalPdf',id);

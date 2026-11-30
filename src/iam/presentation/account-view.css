@@ -1,0 +1,15 @@
+.account-create {
+  padding: 26px;
+  border-bottom: 1px solid var(--line);
+}
+
+.account-create > p {
+  margin-bottom: 20px;
+}
+
+.account-create .form-grid {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin-bottom: 18px;
+}
