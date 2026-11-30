@@ -8,5 +8,8 @@
 }
 
 .account-create .form-grid {
+  min-width: 0;
+  border: 0;
+  padding: 0;
   margin-bottom: 18px;
 }
