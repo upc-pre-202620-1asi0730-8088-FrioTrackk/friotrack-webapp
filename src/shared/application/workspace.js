@@ -45,3 +45,10 @@ export const createAccount=body=>query('createAccount',body);
 export const updateAccountAccess=(id,body)=>query('updateAccess',id,body);
 export const downloadMonthlyPdf=month=>query('monthlyPdf',month);
 export const downloadSnapshotPdf=id=>query('thermalPdf',id);
+
+export const readBillingPlans=()=>query('billingPlans');
+export const readBillingOrders=()=>query('billingOrders');
+export const createBillingOrder=body=>query('createBillingOrder',body);
+export const simulateBillingOrder=(id,outcome)=>query('simulateBillingOrder',id,outcome);
+export const downloadBillingReceipt=id=>query('billingReceipt',id);
+export const downloadTermsPdf=()=>gateway.termsPdf();

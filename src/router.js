@@ -1,3 +1,4 @@
+import BillingView from './billing/presentation/pages/BillingView.vue';
 import RecoveryView from './iam/presentation/pages/RecoveryView.vue';
 import AccountsView from './iam/presentation/pages/AccountsView.vue';
 import AnalyticsView from './alerts-reporting/presentation/pages/AnalyticsView.vue';
@@ -21,6 +22,7 @@ export const router = createRouter({
     { path: '/register', component: AccessView, meta: { public: true, title: 'register' } },
     { path: '/forgot-password', component: RecoveryView, meta: { public: true, title: 'forgotPassword' } },
     { path: '/reset-password', component: RecoveryView, meta: { public: true, title: 'resetPassword' } },
+    { path: '/billing', component: BillingView, meta: { manager: true, title: 'billing' } },
     { path: '/analytics', component: AnalyticsView, meta: { title: 'analytics' } },
     { path: '/accounts', component: AccountsView, meta: { manager: true, title: 'accounts' } },
     { path: '/dashboard', component: DashboardView, meta: { title: 'dashboard' } },
