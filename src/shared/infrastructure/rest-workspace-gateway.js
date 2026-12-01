@@ -85,6 +85,12 @@ export class RestWorkspaceGateway extends WorkspaceGateway {
   capabilities() { return this.request('/capabilities', { token: '' }); }
   requestRecovery(email) { return this.request('/auth/forgot-password', { method: 'POST', body: { email }, token: '' }); }
   resetPassword(body) { return this.request('/auth/reset-password', { method: 'POST', body, token: '' }); }
+  billingPlans() { return this.request('/billing/plans'); }
+  billingOrders() { return this.request('/billing/orders'); }
+  createBillingOrder(body) { return this.request('/billing/orders', { method: 'POST', body }); }
+  simulateBillingOrder(id, outcome) { return this.request(`/billing/orders/${resourceId({id})}/simulation`, { method: 'POST', body: {outcome} }); }
+  billingReceipt(id) { return this.request(`/billing/orders/${resourceId({id})}/receipt.pdf`, {binary:true}); }
+  termsPdf() { return this.request('/legal/terms.pdf', { binary:true, token:'' }); }
   monthly(month) { return this.request('/analytics/monthly?month=' + encodeURIComponent(month)); }
   quarterly(year, quarter) { return this.request('/analytics/quarterly?' + new URLSearchParams({year,quarter})); }
   audit(filters) { return this.request('/audit?' + new URLSearchParams(typeof filters === 'string' ? {month: filters} : filters)); }

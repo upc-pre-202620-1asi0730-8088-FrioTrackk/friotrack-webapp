@@ -39,7 +39,7 @@ const navigation = computed(() => [
   ...(profile.value?.role === 'coordinator' ? [{ path: '/fleet', label: 'fleet', icon: 'warehouse' }] : []),
   { path: '/history', label: 'history', icon: 'history' },
   { path: '/analytics', label: 'analytics', icon: 'chart-bar' },
-  ...(profile.value?.role === 'coordinator' ? [{ path: '/accounts', label: 'accounts', icon: 'users' }] : []),
+  ...(profile.value?.role === 'coordinator' ? [{ path: '/accounts', label: 'accounts', icon: 'users' }, { path: '/billing', label: 'billing', icon: 'credit-card' }] : []),
 ]);
 const notices = computed(() => data.value.notifications.filter((notice) => {
   const shipment = data.value.shipments.find((item) => item.id === notice.shipmentId);
