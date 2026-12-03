@@ -114,6 +114,6 @@ The analytics screen compares monthly and quarterly departures and filters the o
 
 Las instrucciones de las alertas corresponden al perfil autenticado. Las pérdidas de señal usan su propio mensaje y no se muestran como una lectura porcentual. La analítica identifica el periodo consultado. Las condiciones de uso describen datos, almacenamiento y servicios externos de la demostración; se pueden consultar antes del registro sin perder el formulario.
 
-## Plans and payment demonstrations
+## Company registration and checkout
 
-Coordinators open `#/billing` to select a monthly plan, register an order, simulate a payment outcome and download the demonstration receipt. Orders and prices come from the API; clients cannot administer organization billing. `#/terms` provides the current legal text and its PDF download. No real banking details are requested.
+The landing opens `#/register?account=company&role=coordinator&plan=pro&period=year`. Signup creates an isolated company and its coordinator, then continues to checkout. Switching to sign-in preserves the selected plan, period and language. Existing coordinators can continue with their current company. Checkout offers a summary, confirmation, subscription history and an informational PDF. The server controls prices, permissions and validity. No bank credentials are requested. `#/terms` provides the current legal text and PDF.
