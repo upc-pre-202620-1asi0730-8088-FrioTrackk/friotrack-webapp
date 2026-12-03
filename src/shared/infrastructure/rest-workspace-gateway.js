@@ -80,6 +80,7 @@ export class RestWorkspaceGateway extends WorkspaceGateway {
   }
   login(draft) { return this.enter('/auth/login', draft); }
   register(draft) { return this.enter('/auth/register', { ...draft, role: 'cargo-client' }); }
+  registerCompany(draft) { return this.enter('/auth/companies', draft); }
   read() { return this.request('/workspace'); }
   readReport(id) { return this.request(`/reports/${resourceId({ id })}`); }
   capabilities() { return this.request('/capabilities', { token: '' }); }
@@ -89,6 +90,7 @@ export class RestWorkspaceGateway extends WorkspaceGateway {
   billingOrders() { return this.request('/billing/orders'); }
   createBillingOrder(body) { return this.request('/billing/orders', { method: 'POST', body }); }
   simulateBillingOrder(id, outcome) { return this.request(`/billing/orders/${resourceId({id})}/simulation`, { method: 'POST', body: {outcome} }); }
+  confirmBillingOrder(id) { return this.request(`/billing/orders/${resourceId({id})}/confirmation`, { method: 'POST', body: {} }); }
   billingReceipt(id) { return this.request(`/billing/orders/${resourceId({id})}/receipt.pdf`, {binary:true}); }
   termsPdf() { return this.request('/legal/terms.pdf', { binary:true, token:'' }); }
   monthly(month) { return this.request('/analytics/monthly?month=' + encodeURIComponent(month)); }

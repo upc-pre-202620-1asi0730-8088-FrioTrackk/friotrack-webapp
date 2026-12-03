@@ -27,6 +27,7 @@ async function enterIdentity(method, draft) {
 }
 export async function login(draft) { return enterIdentity('login', draft); }
 export async function register(draft) { return enterIdentity('register', draft); }
+export async function registerCompany(draft) { return enterIdentity('registerCompany', draft); }
 export async function logout() { return tracked(async () => { clearWorkspace(); await gateway.logout(); }); }
 export async function execute(type, payload = {}) { return tracked(async () => { const epoch = workspaceEpoch; const result = await gateway.execute(type, payload); if (epoch !== workspaceEpoch) throw new Error('sessionExpired'); update(result); return result.result; }); }
 export async function refreshWorkspace() { if (gateway.hasSession) return tracked(async () => { const epoch = workspaceEpoch; const result = await gateway.read(); if (epoch !== workspaceEpoch) throw new Error('sessionExpired'); update(result); }); }
@@ -50,5 +51,6 @@ export const readBillingPlans=()=>query('billingPlans');
 export const readBillingOrders=()=>query('billingOrders');
 export const createBillingOrder=body=>query('createBillingOrder',body);
 export const simulateBillingOrder=(id,outcome)=>query('simulateBillingOrder',id,outcome);
+export const confirmBillingOrder=id=>query('confirmBillingOrder',id);
 export const downloadBillingReceipt=id=>query('billingReceipt',id);
 export const downloadTermsPdf=()=>gateway.termsPdf();
