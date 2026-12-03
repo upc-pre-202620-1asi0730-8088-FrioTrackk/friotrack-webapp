@@ -3,6 +3,7 @@ export class WorkspaceGateway {
   get hasSession() { throw new Error('Not implemented'); }
   login(draft) { throw new Error('Not implemented'); }
   register(draft) { throw new Error('Not implemented'); }
+  registerCompany(draft) { throw new Error('Not implemented'); }
   read() { throw new Error('Not implemented'); }
   readReport(id) { throw new Error('Not implemented'); }
   capabilities() { throw new Error('Not implemented'); }

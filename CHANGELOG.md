@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1 - 2026-12-03
+
+- Preserve selected plans across registration and sign-in.
+- Add company signup and a subscription confirmation flow.
+
 ## 0.5.0 - 2026-12-01
 
 - Add organization-scoped subscription and payment demonstrations.

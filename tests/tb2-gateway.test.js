@@ -3,6 +3,28 @@ import assert from 'node:assert/strict';
 import {RestWorkspaceGateway} from '../src/shared/infrastructure/rest-workspace-gateway.js';
 
 function setup(t){const oldFetch=globalThis.fetch,oldStorage=globalThis.sessionStorage;globalThis.sessionStorage={getItem:()=>null,setItem(){},removeItem(){}};t.after(()=>{globalThis.fetch=oldFetch;if(oldStorage===undefined)delete globalThis.sessionStorage;else globalThis.sessionStorage=oldStorage;});return new RestWorkspaceGateway({apiUrl:'https://api.example/api'});}
+
+test('company registration starts a fresh session through the company endpoint',async t=>{
+ const gateway=setup(t);gateway.token='previous-session';
+ const draft={name:'Owner',email:'owner@example.invalid',organization:'Carrier',password:'private-password',consent:true,planId:'pro'};
+ globalThis.fetch=async(url,options)=>{
+  assert.equal(url,'https://api.example/api/auth/companies');assert.equal(options.headers.Authorization,undefined);
+  assert.deepEqual(JSON.parse(options.body),draft);
+  return new Response(JSON.stringify({token:'company-session',profile:{id:'owner',role:'coordinator'},state:{}}));
+ };
+ await gateway.registerCompany(draft);assert.equal(gateway.token,'company-session');
+});
+
+test('subscription confirmation carries authorization without a client-controlled outcome',async t=>{
+ const gateway=setup(t);gateway.token='coordinator-session';
+ globalThis.fetch=async(url,options)=>{
+  assert.equal(url,'https://api.example/api/billing/orders/order-1/confirmation');
+  assert.equal(options.headers.Authorization,'Bearer coordinator-session');assert.equal(options.method,'POST');
+  assert.deepEqual(JSON.parse(options.body),{});
+  return new Response(JSON.stringify({id:'order-1',status:'approved'}));
+ };
+ assert.equal((await gateway.confirmBillingOrder('order-1')).status,'approved');
+});
 test('PDF downloads keep bearer authorization and return binary data',async t=>{const gateway=setup(t);gateway.token='private-session';globalThis.fetch=async(url,options)=>{assert.equal(url,'https://api.example/api/reports/monthly/pdf?month=2026-10');assert.equal(options.headers.Authorization,'Bearer private-session');return new Response('%PDF-test',{headers:{'Content-Type':'application/pdf'}});};assert.equal(await(await gateway.monthlyPdf('2026-10')).text(),'%PDF-test');});
 test('an HTML error page cannot be downloaded as a successful report',async t=>{const gateway=setup(t);globalThis.fetch=async()=>new Response('<html>Error</html>',{headers:{'Content-Type':'text/html'}});await assert.rejects(gateway.monthlyPdf('2026-10'),/unexpected/);});
 test('an unauthorized report clears the same captured identity',async t=>{let expired=0;const gateway=setup(t);gateway.onSessionExpired=()=>expired++;gateway.token='expired';globalThis.fetch=async()=>new Response(JSON.stringify({code:'sessionExpired'}),{status:401});await assert.rejects(gateway.thermalPdf('report-1'),/sessionExpired/);assert.equal(gateway.hasSession,false);assert.equal(expired,1);});

@@ -4,6 +4,7 @@ import AccountsView from './iam/presentation/pages/AccountsView.vue';
 import AnalyticsView from './alerts-reporting/presentation/pages/AnalyticsView.vue';
 import { createRouter, createWebHashHistory } from 'vue-router';
 import { profile } from './shared/application/workspace.js';
+import {accessQuery,billingLocation} from './billing/application/checkout-context.js';
 import AccessView from './iam/presentation/pages/AccessView.vue';
 import DashboardView from './shipment-management/presentation/pages/DashboardView.vue';
 import ShipmentsView from './shipment-management/presentation/pages/ShipmentsView.vue';
@@ -40,6 +41,10 @@ export const router = createRouter({
   scrollBehavior: () => ({ top: 0 }),
 });
 router.beforeEach((to) => {
-  if (!to.meta.public && !profile.value) return { path: '/login', query: { next: to.fullPath } };
+  if (to.path === '/register' && profile.value?.role === 'coordinator' && to.query.plan) return billingLocation(to.query);
+  if (!to.meta.public && !profile.value) {
+    if (to.path === '/billing') return {path:'/register',query:accessQuery({...to.query,next:to.fullPath},true)};
+    return { path: '/login', query: { next: to.fullPath } };
+  }
   if (to.meta.manager && profile.value?.role !== 'coordinator') return '/dashboard';
 });
