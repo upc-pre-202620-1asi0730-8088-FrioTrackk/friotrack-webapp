@@ -1,23 +1,22 @@
 # Changelog
 
-## 0.5.1 - 2026-12-03
+Delivery milestones are versioned independently from application build numbers.
 
-- Preserve selected plans across registration and sign-in.
-- Add company signup and a subscription confirmation flow.
+## Version 3.0.0
 
-## 0.5.0 - 2026-12-01
+TB2. Analytics, audit trail, account administration, recovery, company registration, subscription confirmation and legal PDF downloads.
 
-- Add organization-scoped subscription and payment demonstrations.
-- Provide versioned terms and PDF downloads.
+[Release](https://github.com/upc-pre-202620-1asi0730-8088-FrioTrackk/friotrack-webapp/releases/tag/v3.0.0)
 
-## 0.1.1 — 2026-11-10
+## Version 2.0.0
 
-- Organize the SPA by bounded context, presentation and pure domain policies.
-- Inject the workspace HTTP gateway and keep demo fixtures in tests.
-- Separate API composition, HTTP endpoints, use cases, persistence and password hashing.
-- Add session and authorization regressions and CI for frontend and supporting API.
-- Document the independent Web Services repository and the transitional API copy.
+AV2. Integration with the relational API for shipments, monitoring, resources, alerts and reports.
 
-Validation: 18 frontend tests, Vite production build, ASP.NET Core 10 publish and 26 local API checks passed. Historical Azure receipts describe the earlier deployed version; this source release does not imply a new deployment.
+[Release](https://github.com/upc-pre-202620-1asi0730-8088-FrioTrackk/friotrack-webapp/releases/tag/v2.0.0)
 
-Earlier tags 0.0.1 and 0.0.3 both point to the same historical commit. They remain unchanged; this changelog does not infer functional differences between them.
+## Version 1.0.0
+
+TB1. Bounded-context organization, injected HTTP gateway, authentication and role-based navigation.
+
+[Release](https://github.com/upc-pre-202620-1asi0730-8088-FrioTrackk/friotrack-webapp/releases/tag/v1.0.0)
+
